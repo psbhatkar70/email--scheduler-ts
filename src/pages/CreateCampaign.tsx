@@ -4,8 +4,7 @@ import 'react-datetime-picker/dist/DateTimePicker.css';
 import 'react-calendar/dist/Calendar.css';
 import 'react-clock/dist/Clock.css';
 import Papa from 'papaparse';
-import { data } from 'react-router';
-import { it } from 'node:test';
+import {  useNavigate } from 'react-router';
 import { supabase } from '../supabaseclient';
 import api from '../axios/api';
 
@@ -21,7 +20,8 @@ function CreateCampaign() {
     const [subject, setSubject] = useState('');
     const [date, setDate] = useState<Value>(new Date());
     const [csvfile, setCSVFile]=useState<User[]>([]);
-    const [filename,setFilename]=useState("");
+    const navigate= useNavigate();
+    const [error , setError]=useState();
 
         const handleChangeTitle = (e: ChangeEvent<HTMLInputElement>) => {
           setTitle(e.target.value);
@@ -47,17 +47,21 @@ function CreateCampaign() {
         
     
     async function handleSubmit(){
-        const { data:logindata } = await supabase.auth.getSession();
+       try {
+         const { data:logindata } = await supabase.auth.getSession();
 
-        const user_id = logindata.session?.user.id;
-        console.log(user_id);
         let scheduled_at;
         if (date instanceof Date) {
             scheduled_at = date.toISOString();
         }
         const emails=csvfile.map(item => item.email);
-        const res = await api.post("/campaign/create",{user_id ,title, scheduled_at , emails , body , subject });
+        const res = await api.post("/campaign/create",{title, scheduled_at , emails , body , subject });
         alert(res.data.message);
+        navigate('/');
+       } catch (error:any) {
+        alert(error.message);
+        navigate('/')
+       }
     }
   return (
     <>
@@ -68,22 +72,22 @@ function CreateCampaign() {
       <input
         type="text"
         id="title-input"
-        value={title} // 3: Bind the value
-        onChange={handleChangeTitle} // 4 & 5: Attach the handler
+        value={title} 
+        onChange={handleChangeTitle} 
       />
        <label htmlFor="subject-input">Enter your email subject: </label>
       <input
         type="text"
         id="subject-input"
-        value={subject} // 3: Bind the value
-        onChange={handleChangeSubject} // 4 & 5: Attach the handler
+        value={subject} 
+        onChange={handleChangeSubject}
       />
       <label htmlFor="body-input">Enter your email body: </label>
       <input
         type="text"
         id="body-input"
-        value={body} // 3: Bind the value
-        onChange={handleChangeBody} // 4 & 5: Attach the handler
+        value={body}
+        onChange={handleChangeBody} 
       />
      
       <div>
